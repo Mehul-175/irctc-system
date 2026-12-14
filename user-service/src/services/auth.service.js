@@ -1,4 +1,3 @@
-const { sendOtpEmail, verifyOtpEmail } = require("../utils/email");
 const {
   ConflictError,
   BadRequestError,
@@ -19,6 +18,7 @@ const { redis } = require("../config/redis");
 const config = require("../config");
 const logger = require("../config/logger");
 const { OAuth2Client } = require("google-auth-library");
+const notificationProducer = require("../kafka/producer/notification.producer");
 
 const client = new OAuth2Client(config.GOOGLE_CLIENT_ID);
 
@@ -36,7 +36,8 @@ const sendOtp = async (firstName, lastName, email, password) => {
 
   const { otp, otpSessionId } = await generateAndStoreOtp(meta);
 
-  await sendOtpEmail(email, otp);
+  await notificationProducer.sendOtpEmail(email, otp, (config.OTP_TTL)/60);
+  logger.info(`OTP email queued for : ${email}`)
 
   return { otpSessionId };
 };
@@ -63,7 +64,7 @@ const verifyOtp = async (otp, otpSessionId) => {
     });
 
     try {
-      await verifyOtpEmail(meta);
+      await notificationProducer.sendWelcomeEmail(meta.email, meta.firstName);
     } catch (emailErr) {
       logger.error("Welcome email failed:", emailErr);
     }
