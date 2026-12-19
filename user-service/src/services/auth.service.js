@@ -36,8 +36,8 @@ const sendOtp = async (firstName, lastName, email, password) => {
 
   const { otp, otpSessionId } = await generateAndStoreOtp(meta);
 
-  await notificationProducer.sendOtpEmail(email, otp, (config.OTP_TTL)/60);
-  logger.info(`OTP email queued for : ${email}`)
+  await notificationProducer.sendOtpEmail(email, otp, config.OTP_TTL / 60);
+  logger.info(`OTP email queued for : ${email}`);
 
   return { otpSessionId };
 };
@@ -127,6 +127,15 @@ const rotateRefreshToken = async (refreshToken, deviceId) => {
 
   const storedJti = await redis.get(`refresh:${userId}:${deviceId}`);
 
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true },
+  });
+  if (!user) {
+    await redis.del(`refresh:${userId}:${deviceId}`);
+    throw new UnauthorizedError("Invalid or Expired Token");
+  }
+
   if (!storedJti) {
     throw new ForbiddenError("Session Expired", "LOGIN AGAIN");
   }
@@ -173,7 +182,7 @@ const verifyGoogleIdToken = async (idToken, deviceId) => {
   };
 
   console.log("Prisma authProvider:", typeof prisma.authProvider);
-console.log("Prisma user:", typeof prisma.user);
+  console.log("Prisma user:", typeof prisma.user);
 
   const user = await prisma.$transaction(async tx => {
     let googleAuth = await tx.authProvider.findUnique({
@@ -225,7 +234,7 @@ console.log("Prisma user:", typeof prisma.user);
   const refreshToken = generateRefreshToken(user.id);
   const { jti } = jwt.decode(refreshToken);
 
- await redis.set(
+  await redis.set(
     `refresh:${user.id}:${deviceId}`,
     jti,
     "EX",
@@ -244,10 +253,15 @@ console.log("Prisma user:", typeof prisma.user);
   return { accessToken, refreshToken, loggedInUser: safeUser };
 };
 
+const logout = async (userId, deviceId) => {
+  await redis.del(`refresh:${userId}:${deviceId}`);
+};
+
 module.exports = {
   sendOtp,
   verifyOtp,
   login,
   rotateRefreshToken,
   verifyGoogleIdToken,
+  logout,
 };

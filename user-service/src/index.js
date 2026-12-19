@@ -7,6 +7,7 @@ const logger = require("./config/logger");
 const errorMiddleware = require("./middlewares/error.middleware");
 const { corsMiddleware } = require("./middlewares/cors.middleware");
 const authRouter = require("./routes/auth.routes");
+const userRouter = require("./routes/user.routes");
 
 
 
@@ -22,7 +23,8 @@ app.get('/health', (req, res)=>{
     return res.status(200).json({message: "ok"})
 })
 
-app.use('/api/v1/auth', authRouter)
+app.use('/auth', authRouter)
+app.use('/user', userRouter)
 
 app.use(errorMiddleware)
 

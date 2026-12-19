@@ -41,4 +41,9 @@ function compareJti(tokenJti, storedJti) {
 }
 
 
-module.exports = { generateAccessToken, generateRefreshToken, compareJti }
+function verifyAccessToken(token){
+    return jwt.verify(token, config.JWT_ACCESS_SECRET);
+}
+
+
+module.exports = { generateAccessToken, generateRefreshToken, compareJti, verifyAccessToken }

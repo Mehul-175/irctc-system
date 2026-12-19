@@ -1,9 +1,9 @@
 import axios from 'axios'
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000'
 
 const client = axios.create({
-  baseURL: apiBaseUrl || 'http://localhost:4001',
+  baseURL: apiBaseUrl,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -22,7 +22,7 @@ client.interceptors.response.use(
   (response) => response,
   async (error) => {
     const request = error.config
-    const isAuthRequest = request?.url?.includes('/api/v1/auth/')
+    const isAuthRequest = request?.url?.includes('/api/users/auth/')
 
     if (error.response?.status === 401 && request && !request._retry && !isAuthRequest) {
       if (isRefreshing) {
@@ -34,7 +34,7 @@ client.interceptors.response.use(
       isRefreshing = true
 
       try {
-        await axios.post(`${apiBaseUrl || 'http://localhost:4001'}/api/v1/auth/rotate-refresh`, {}, { withCredentials: true })
+        await axios.post(`${apiBaseUrl}/api/users/auth/rotate-refresh`, {}, { withCredentials: true })
         settleWaitingRequests()
         return client(request)
       } catch (refreshError) {

@@ -27,7 +27,8 @@
     "nodemailer": "^10.6.3",
     "otp-generator": "^4.0.1",
     "pg": "^8.23.1",
-    "winston": "^3.19.0"
+    "winston": "^3.19.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",

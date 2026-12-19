@@ -1,9 +1,10 @@
 import { create } from 'zustand'
+import { userApi } from '../api/user.api'
 
 export const useAuthStore = create((set) => ({
   user: null,
   isAuthenticated: false,
-  isLoading: false,
+  isLoading: true,
 
   setUser: (user) => set({
     user,
@@ -16,6 +17,17 @@ export const useAuthStore = create((set) => ({
     isAuthenticated: false,
     isLoading: false,
   }),
+
+  fetchProfile: async () => {
+    try {
+      const response = await userApi.getProfile()
+      set({ user: response.user, isAuthenticated: Boolean(response.user), isLoading: false })
+      return response.user
+    } catch {
+      set({ user: null, isAuthenticated: false, isLoading: false })
+      return null
+    }
+  },
 }))
 
 if (typeof window !== 'undefined') {

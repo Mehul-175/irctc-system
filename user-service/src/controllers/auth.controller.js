@@ -1,5 +1,10 @@
 const config = require("../config");
 const { BadRequestError, UnauthorizedError } = require("../utils/error");
+const {
+  baseOptions,
+  setAuthCookies,
+  clearAuthCookies,
+} = require("../utils/cookies");
 const authService = require("../services/auth.service");
 const getDeviceFingerPrint = require("../utils/fingerPrint");
 
@@ -23,9 +28,7 @@ exports.sendOtp = async (req, res) => {
 
   res
     .cookie("otp_session", otpSessionId, {
-      httpOnly: true,
-      secure: config.NODE_ENV === "production",
-      sameSite: "strict",
+      ...baseOptions,
       maxAge: config.OTP_TTL * 1000,
     })
     .status(200)
@@ -45,11 +48,7 @@ exports.verifyOtp = async (req, res) => {
 
   const user = await authService.verifyOtp(otp, otpSessionId);
 
-  res.clearCookie("otp_session", {
-    httpOnly: true,
-    secure: config.NODE_ENV === "production",
-    sameSite: true,
-  });
+  res.clearCookie("otp_session", baseOptions);
 
   res.status(201).json({
     success: true,
@@ -73,19 +72,7 @@ exports.login = async (req, res) => {
     deviceId,
   );
 
-  res.cookie("accessToken", accessToken, {
-    httpOnly: true,
-    secure: config.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: config.ACCESS_TOKEN_EXP_SEC * 1000,
-  });
-
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: config.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: config.REFRESH_TOKEN_EXP_SEC * 1000,
-  });
+  setAuthCookies(res, accessToken, refreshToken);
 
   res.status(200).json({
     success: true,
@@ -97,25 +84,14 @@ exports.login = async (req, res) => {
 exports.rotateRefreshToken = async (req, res) => {
   const refreshToken = req.cookies.refreshToken;
 
-  if (!refreshToken) throw new UnauthorizedError("Refresh token missing", "LOGIN AGAIN");
+  if (!refreshToken)
+    throw new UnauthorizedError("Refresh token missing", "LOGIN AGAIN");
   const deviceId = getDeviceFingerPrint(req);
 
   const { newAccessToken, newRefreshToken } =
     await authService.rotateRefreshToken(refreshToken, deviceId);
 
-  res.cookie("accessToken", newAccessToken, {
-    httpOnly: true,
-    secure: config.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: config.ACCESS_TOKEN_EXP_SEC * 1000,
-  });
-
-  res.cookie("refreshToken", newRefreshToken, {
-    httpOnly: true,
-    secure: config.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: config.REFRESH_TOKEN_EXP_SEC * 1000,
-  });
+  setAuthCookies(res, newAccessToken, newRefreshToken);
 
   res.status(200).json({
     success: true,
@@ -123,35 +99,36 @@ exports.rotateRefreshToken = async (req, res) => {
   });
 };
 
-
-exports.verifyGoogleIdToken = async(req, res)=>{
+exports.verifyGoogleIdToken = async (req, res) => {
   const { idToken } = req.body;
 
-  if(!idToken){
-    throw new UnauthorizedError("Invalid Google Id Token", "INVALID_TOKEN")
+  if (!idToken) {
+    throw new UnauthorizedError("Invalid Google Id Token", "INVALID_TOKEN");
   }
 
   const deviceId = getDeviceFingerPrint(req);
 
-  const {accessToken, refreshToken, loggedInUser} = await authService.verifyGoogleIdToken(idToken, deviceId);
+  const { accessToken, refreshToken, loggedInUser } =
+    await authService.verifyGoogleIdToken(idToken, deviceId);
 
-  res.cookie("accessToken", accessToken, {
-    httpOnly: true,
-    secure: config.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: config.ACCESS_TOKEN_EXP_SEC * 1000,
-  });
-
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: config.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: config.REFRESH_TOKEN_EXP_SEC * 1000,
-  });
+  setAuthCookies(res, accessToken, refreshToken);
 
   res.status(200).json({
     success: true,
     message: "User logged in successfully",
     user: loggedInUser,
   });
-}
+};
+
+exports.logout = async (req, res) => {
+  const userId = req.user.id;
+  const deviceId = getDeviceFingerPrint(req);
+
+  await authService.logout(userId, deviceId);
+
+  clearAuthCookies(res);
+  res.status(200).json({
+    success: true,
+    message: "User logged out",
+  });
+};

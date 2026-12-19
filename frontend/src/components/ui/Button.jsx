@@ -1,7 +1,7 @@
 export default function Button({ children, loading = false, variant = 'primary', className = '', ...props }) {
   const styles = variant === 'secondary'
     ? 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-    : 'bg-blue-600 text-white shadow-lg shadow-blue-600/20 hover:bg-blue-700'
+    : 'brand-button text-white'
 
   return (
     <button
