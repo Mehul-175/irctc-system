@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { authApi } from '../api/auth.api'
 import { useAuthStore } from '../store/auth.store'
+import { TrainFront } from 'lucide-react'
+import railwayHero from '../assets/railway-hero.png'
 
 const upcoming = [
   { icon: '⌕', title: 'Find a train', text: 'Search routes and schedules when the search service is connected.' },
@@ -25,12 +27,14 @@ export default function HomePage() {
   return <main className="min-h-screen bg-[#f5f7fb] text-slate-900">
     <nav className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-8">
-        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-sm font-black text-white shadow-lg shadow-blue-600/20">RB</span><div><p className="font-black tracking-tight">RailBook</p><p className="text-xs text-slate-400">IRCTC System</p></div></div>
+        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#1a4c59] text-sm font-black text-white"><TrainFront className="h-5 w-5" /></span><div><p className="font-black tracking-tight">RailBook</p><p className="text-xs text-slate-400">IRCTC System</p></div></div>
         <div className="flex items-center gap-3"><button onClick={() => navigate('/profile')} className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-[#fff8e8] hover:text-[#d4621a]">Profile</button><button onClick={handleLogout} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">Sign out</button></div>
       </div>
     </nav>
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8 lg:py-14">
       <section className="relative overflow-hidden brand-dark rounded-3xl px-6 py-10 text-white shadow-xl sm:px-10 lg:px-14 lg:py-14">
+        <img src={railwayHero} alt="Train at an Indian railway platform" className="absolute inset-0 h-full w-full object-cover opacity-25" onError={(event) => { event.currentTarget.style.display = 'none' }} />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1a4c59] via-[#1a4c59]/90 to-[#1a4c59]/35" />
         <div className="absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[#FF8C52]/30 blur-3xl" />
         <div className="relative max-w-2xl"><p className="text-sm font-bold uppercase tracking-[0.25em] text-[#FFF0C5]">Your travel dashboard</p><h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Good to see you, {fullName.split(' ')[0]}.</h1><p className="mt-5 max-w-xl text-lg leading-8 text-slate-300">Your account is ready. We are building the tools that will make planning your next railway journey feel effortless.</p></div>
       </section>

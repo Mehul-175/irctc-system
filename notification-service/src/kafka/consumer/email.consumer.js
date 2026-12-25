@@ -1,7 +1,7 @@
 const { consumer } = require('../../config/kafka');
 const emailService = require('../../services/email.service');
 const logger = require('../../config/logger');
-const { TOPICS } = require('../../utils/constants');
+const { KAFKA_TOPICS } = require('../../../../shared/constants/kafka-topics')
 
 class EmailConsumer {
      async start() {
@@ -51,11 +51,11 @@ class EmailConsumer {
 
      async handleMessage(topic, data) {
           switch (topic) {
-               case TOPICS.OTP_EMAIL:
+               case KAFKA_TOPICS.OTP_EMAIL:
                     await this.handleOtpEmail(data);
                     break;
 
-               case TOPICS.WELCOME_EMAIL:
+               case KAFKA_TOPICS.WELCOME_EMAIL:
                     await this.handleWelcomeEmail(data);
                     break;
 

@@ -5,6 +5,7 @@ import Button from '../components/ui/Button'
 import Field from '../components/ui/Field'
 import Notice from '../components/ui/Notice'
 import { authApi } from '../api/auth.api'
+import { ArrowRight } from 'lucide-react'
 
 const initialForm = { firstName: '', lastName: '', email: '', password: '', confirmPassword: '' }
 
@@ -41,7 +42,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout eyebrow="Create your account" title="Start your journey" description="Register with your email and confirm it with a one-time password." footer={<>Already registered? <Link className="font-bold text-blue-600 hover:text-blue-700" to="/login">Sign in</Link></>}>
+    <AuthLayout eyebrow="Create your account" title="Start your journey" description="Register with your email and confirm it with a one-time password." footer={<>Already registered? <Link className="brand-coral-text font-bold hover:underline" to="/login">Sign in <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></Link></>}>
       {requestError && <Notice>{requestError}</Notice>}
       <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">

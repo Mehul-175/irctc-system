@@ -7,6 +7,7 @@ import Field from '../components/ui/Field'
 import Notice from '../components/ui/Notice'
 import { authApi } from '../api/auth.api'
 import { useAuthStore } from '../store/auth.store'
+import { ArrowRight } from 'lucide-react'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -61,7 +62,7 @@ export default function LoginPage() {
     return null
   }
 
-  return <AuthLayout eyebrow="Welcome back" title="Sign in to RailBook" description="Access your account and keep your next journey moving." footer={<>New to RailBook? <Link className="font-bold text-blue-600 hover:text-blue-700" to="/register">Create an account</Link></>}>
+  return <AuthLayout eyebrow="Welcome back" title="Sign in to RailBook" description="Access your account and keep your next journey moving." footer={<>New to RailBook? <Link className="brand-coral-text font-bold hover:underline" to="/register">Create an account <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></Link></>}>
     <div className="space-y-5">
       {success && <Notice type="success">{success}</Notice>}
       {error && <Notice>{error}</Notice>}
