@@ -1,6 +1,6 @@
 const { BadRequestError } = require("../utils/error");
 const trainService = require("../services/train.service");
-const { createTrainSchema } = require("../validators/train.validator");
+const { createTrainSchema, createRouteSchema } = require("../validators/train.validator");
 const parse = require("../validators/parse");
 
 exports.createTrain = async (req, res) => {

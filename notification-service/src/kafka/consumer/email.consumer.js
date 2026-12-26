@@ -10,7 +10,7 @@ class EmailConsumer {
                logger.info('Email consumer connected to Kafka');
 
                await consumer.subscribe({
-                    topics: Object.values(TOPICS),
+                    topics: [KAFKA_TOPICS.OTP_EMAIL, KAFKA_TOPICS.WELCOME_EMAIL],
                     fromBeginning: false
                });
 
